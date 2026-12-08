@@ -11,6 +11,16 @@
 	font-display: block;
 }
 
+/* Browsers decode even an inline font after the first layout, which uses the
+ * fallback. Code New Roman is .55em a character and common monospace fonts
+ * .6em, so this fallback scales them to its width: the text then wraps the
+ * same either way, and the centred page doesn't shift when the font is ready. */
+@font-face {
+	font-family: "Code New Roman Fallback";
+	src: local("Liberation Mono"), local("Cousine"), local("DejaVu Sans Mono"), local("Noto Sans Mono"), local("Droid Sans Mono"), local("Menlo"), local("Courier New");
+	size-adjust: 91.63%;
+}
+
 /* Themes, set as the <html> class by theme.ts. Without JS, the OS preference
  * picks dark or light. All text colours meet WCAG AA contrast. */
 
@@ -78,7 +88,7 @@ body {
 	padding: 4rem 1.5rem;
 	background: radial-gradient(circle, color-mix(in srgb, var(--acc) 8%, transparent), transparent 18rem) var(--bg);
 	color: var(--fg);
-	font: 1rem/1.5 "Code New Roman", ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+	font: 1rem/1.5 "Code New Roman", "Code New Roman Fallback", ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
 	transition: background-color .3s, color .3s;
