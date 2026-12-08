@@ -4,12 +4,18 @@ Crawl-delay: 10
 # Redirects to external profiles
 Disallow: /blog
 Disallow: /bluesky
+Disallow: /bsky
+Disallow: /element
 Disallow: /facebook
 Disallow: /github
 Disallow: /gitlab
+Disallow: /hackernews
+Disallow: /hn
 Disallow: /instagram
+Disallow: /keyoxide
 Disallow: /linkedin
 Disallow: /mastodon
+Disallow: /matrix
 Disallow: /medium
 Disallow: /paypal
 Disallow: /pinterest
