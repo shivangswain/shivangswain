@@ -77,24 +77,23 @@ async function inlineFonts(sheet: string, text: string): Promise<{ sheet: string
 const SCRIPT = '<script data-cfasync="false">';
 
 // Minifies the markup (whitespace spanning a line break is formatting), then
-// inlines the scripts and stylesheet.
+// inlines the scripts and stylesheets. Cloudflare's <!--email_off--> markers,
+// which keep an address out of its JS-only email obfuscation, are kept.
 async function page(file: string): Promise<{ html: string; font: number }> {
 	let html = read(file)
-		.replace(/<!--[\s\S]*?-->/g, "")
+		.replace(/<!--(?!\/?email_off-->)[\s\S]*?-->/g, "")
 		.replace(/>\s*\n\s*</g, "><")
 		.replace(/\s*\n\s*/g, " ")
 		.trim()
 		.replace(/<script src="([^"]+\.ts)"><\/script>/g, (_, src: string) => `${SCRIPT}${js(src)}</script>`);
 
-	let font = 0;
-	const link = html.match(/<link rel="stylesheet" href="([^"]+)">/);
-	if (link) {
-		const sheet = css(link[1]!);
-		const inlined = await inlineFonts(sheet, characters(html, sheet));
-		font = inlined.bytes;
-		html = html.replace(link[0], () => `<style>${inlined.sheet}</style>`);
-	}
-	return { html, font };
+	const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+	if (!links.length) return { html, font: 0 };
+	const sheet = links.map(([, href]) => css(href!)).join("");
+	const inlined = await inlineFonts(sheet, characters(html, sheet));
+	html = html.replace(links[0]![0], () => `<style>${inlined.sheet}</style>`);
+	for (const [link] of links.slice(1)) html = html.replace(link, "");
+	return { html, font: inlined.bytes };
 }
 
 const kB = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`.padStart(8);
@@ -117,7 +116,7 @@ async function build(): Promise<boolean> {
 		const gz = gzipSync(html).length;
 		ok &&= gz <= BUDGET;
 		console.log(
-			`${file.padEnd(11)}${kB(Buffer.byteLength(html))} raw${kB(gz)} gzip${kB(brotliCompressSync(html).length)} brotli` +
+			`${file.padEnd(13)}${kB(Buffer.byteLength(html))} raw${kB(gz)} gzip${kB(brotliCompressSync(html).length)} brotli` +
 				`  (font${kB(font)})` +
 				(gz > BUDGET ? `  ✗ over the ${kB(BUDGET).trim()} budget` : ""),
 		);
@@ -165,8 +164,10 @@ function serve(lan: boolean): void {
 		const path = new URL(req.url ?? "/", "http://localhost").pathname;
 		const to = redirect(path);
 		if (to) return void res.writeHead(302, { location: to }).end();
-		const file = join(OUT, path.endsWith("/") ? `${path}index.html` : path);
-		const body = load(file);
+		// Pretty URLs, as on Cloudflare Pages: /resume serves resume.html.
+		let file = join(OUT, path.endsWith("/") ? `${path}index.html` : path);
+		let body = load(file);
+		if (!body && !extname(path)) body = load((file += ".html"));
 		if (body) return void res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(body);
 		res.writeHead(404, { "content-type": types[".html"] }).end(load(join(OUT, "404.html")) ?? "Not found");
 	}).listen(PORT, lan ? "0.0.0.0" : "localhost", () => {
