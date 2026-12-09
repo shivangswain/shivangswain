@@ -1,7 +1,7 @@
 /*
  * Loads what the first paint doesn't need once the page has painted, so none
- * of it competes with the page's own response: the web app manifest,
- * pwacompat on iPhone and iPad, and Cloudflare Web Analytics.
+ * of it competes with the page's own response: the web app manifest and
+ * pwacompat on iPhone and iPad.
  *
  * pwacompat draws the launch image iOS and iPadOS show when the site opens
  * from the Home Screen, from site.webmanifest; other browsers read the
@@ -31,11 +31,6 @@ function afterPaint(): void {
 			crossorigin: "anonymous",
 		});
 	}
-	append(document.body, "script", {
-		type: "module",
-		src: "https://static.cloudflareinsights.com/beacon.min.js",
-		"data-cf-beacon": '{"token":"a601344e5ecd4a4594c4107309d0313d"}',
-	});
 }
 
 // After the largest contentful paint where browsers report it (Chromium; the
