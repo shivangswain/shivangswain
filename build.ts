@@ -72,16 +72,14 @@ async function inlineFonts(sheet: string, text: string): Promise<{ sheet: string
 	return { sheet, bytes };
 }
 
-// Inline scripts must run where they are, before first paint, so they opt
-// out of Cloudflare's Rocket Loader, which would otherwise defer them.
-const SCRIPT = '<script data-cfasync="false">';
+// Opens each inlined script; build() hashes what follows for the CSP.
+const SCRIPT = "<script>";
 
 // Minifies the markup (whitespace spanning a line break is formatting), then
-// inlines the scripts and stylesheets. Cloudflare's <!--email_off--> markers,
-// which keep an address out of its JS-only email obfuscation, are kept.
+// inlines the scripts and stylesheets.
 async function page(file: string): Promise<{ html: string; font: number }> {
 	let html = read(file)
-		.replace(/<!--(?!\/?email_off-->)[\s\S]*?-->/g, "")
+		.replace(/<!--[\s\S]*?-->/g, "")
 		.replace(/>\s*\n\s*</g, "><")
 		.replace(/\s*\n\s*/g, " ")
 		.trim()
