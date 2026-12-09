@@ -115,15 +115,12 @@ header {
 	margin-bottom: 4rem;
 }
 
-/* The surname is typed on hover and backspaced after. --t runs from 0 to 8,
- * the characters in " p swain", in .8s, either way; the linear() timing
- * gives each character its own 60-140ms (70, 120, 85, 140, 95, 60, 130,
- * 100), like real typing. --c is the caret: it
- * glides (smoothstep) one character over the first 75% of each step, like an
- * editor's smooth caret. --n is the characters shown: those the caret has
- * reached or is gliding to, so typing reveals one ahead of the caret and
- * backspacing erases it as the caret arrives. In a monospace font 1ch is one
- * character. */
+/* The surname is typed on hover and backspaced after, timed like
+ * typewriterjs (github.com/tameemsafi/typewriterjs): each character waits
+ * 120-160ms when typed and 40-80ms when deleted, here a fixed "random" set.
+ * --t is the characters shown, 0 to 8 for " p swain"; the stepped linear()
+ * timings jump it one whole character at a time, and the caret follows the
+ * text. In a monospace font 1ch is one character. */
 
 @property --t {
 	syntax: "<number>";
@@ -131,27 +128,24 @@ header {
 	initial-value: 0;
 }
 
+/* Backspacing: 60, 45, 75, 50, 70, 40, 65ms. */
 h1 {
 	--t: 0;
-	--n: round(up, var(--t), 1);
-	--x: min(mod(var(--t), 1) / .75, 1);
-	--c: calc(round(down, var(--t), 1) + var(--x) * var(--x) * (3 - 2 * var(--x)));
 	font-size: 1.25rem;
 	font-weight: 400;
-	transition: --t .8s linear;
-	transition: --t .8s linear(0, .125 8.75%, .25 23.75%, .375 34.375%, .5 51.875%, .625 63.75%, .75 71.25%, .875 87.5%, 1);
+	transition: --t .405s linear(0, .125 0%, .125 14.815%, .25 14.815%, .25 25.926%, .375 25.926%, .375 44.444%, .5 44.444%, .5 56.79%, .625 56.79%, .625 74.074%, .75 74.074%, .75 83.951%, .875 83.951%, .875 100%, 1 100%);
 }
 
 h1 span {
 	display: inline-block;
-	max-width: calc(var(--n) * 1ch);
+	max-width: calc(round(up, var(--t), 1) * 1ch);
 	overflow: hidden;
 	vertical-align: bottom;
 	white-space: pre;
 }
 
-/* The caret: solid while it moves, then blinking with a fade. A different
- * animation name per hover state restarts the blink after each move. */
+/* The caret fades out and in each second, like typewriterjs's. A different
+ * animation name per hover state restarts it, visible, as typing begins. */
 h1:has(span)::after {
 	content: "";
 	display: inline-block;
@@ -160,30 +154,17 @@ h1:has(span)::after {
 	margin-left: 1px;
 	vertical-align: text-bottom;
 	background: var(--acc);
-	translate: calc((var(--c) - var(--n)) * 1ch);
-	animation: blink 1.06s .8s infinite;
+	animation: blink 1s infinite;
 }
 
 @keyframes blink {
-	0%,
-	40% {
-		opacity: 1;
-	}
-
-	50%,
-	90% {
+	50% {
 		opacity: 0;
 	}
 }
 
 @keyframes blink-again {
-	0%,
-	40% {
-		opacity: 1;
-	}
-
-	50%,
-	90% {
+	50% {
 		opacity: 0;
 	}
 }
@@ -259,7 +240,23 @@ footer {
 	font-size: .8125rem;
 }
 
+/* Club memberships, a quieter line centred under the footer. */
+
+.clubs {
+	display: flex;
+	justify-content: center;
+	gap: 1ch;
+	margin-top: .75rem;
+	color: var(--mut);
+	font-size: .75rem;
+	white-space: nowrap;
+}
+
 @media (width < 21.625rem) {
+	.clubs {
+		gap: .5ch;
+	}
+
 	:root[class] .key {
 		order: 1;
 		flex-basis: 100%;
@@ -329,8 +326,10 @@ footer {
  * arrows instead. */
 
 @media (hover: hover) {
+	/* Typing: 140, 125, 155, 130, 160, 120, 150ms. */
 	h1:hover {
 		--t: 8;
+		transition: --t .98s linear(0, .125 0%, .125 14.286%, .25 14.286%, .25 27.041%, .375 27.041%, .375 42.857%, .5 42.857%, .5 56.122%, .625 56.122%, .625 72.449%, .75 72.449%, .75 84.694%, .875 84.694%, .875 100%, 1 100%);
 	}
 
 	h1:has(span):hover::after {

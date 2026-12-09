@@ -16,7 +16,7 @@
   Cache-Control: public, max-age=86400
 
 # GPG public key, shown as text in browsers.
-/shivangswain.asc
+/gpg.asc
   Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=86400
